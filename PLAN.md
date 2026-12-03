@@ -17,7 +17,7 @@ to the `build` branch.
 - [x] 4. Keras CNN definition, synthetic sample generator and training script (`ml/train.py`); test that trains one tiny epoch on synthetic data.
 - [x] 5. Keras-backed classifier loaded from `MODEL_PATH`, falling back to the stub when no model file exists; API reports which one is active.
 - [x] 6. React (Vite) front end scaffold: "not a medical tool" disclaimer, camera consent screen, backend health check; Vitest tests.
-- [ ] 7. Webcam capture loop -> `/api/classify` -> live feedback UI (affirmation card, breathing animation), with smoothing so feedback does not flicker.
+- [x] 7. Webcam capture loop -> `/api/classify` -> live feedback UI (affirmation card, breathing animation), with smoothing so feedback does not flicker.
 - [ ] 8. Dockerfile (multi-stage: build front end, serve it and the API from one image) and run instructions; build verified if Docker is available in the container.
 - [ ] 9. GitHub Actions CI (backend + front end tests) and a final README pass.
 - [ ] 10. Attempt real dataset download (FER-2013); if blocked, record exact owner instructions for download + training run.
@@ -46,6 +46,10 @@ to the `build` branch.
 - **Consent** (step 6): the camera is never requested before the user presses "Allow camera" (tested, and the tests were shown to catch a premature request). Consent is not persisted; every visit asks again. The screen says frames go only to the user's own server, are processed in memory and discarded.
 - **Demo-mode notice** (step 6): when `/health` reports the stub classifier, the UI shows a persistent "Demo mode … not a trained model" note — the step 5 recommendation, partly delivered here.
 - **Test gate covers `frontend/`** (step 6) when `frontend/node_modules` exists.
+- **Capture loop** (step 7): one frame every 750 ms, downscaled to max 320 px wide JPEG (~4-6 KB as base64), sent only when the previous request has finished (no queueing). Camera is video-only. Stop, unmount or leaving the page stops every track and the loop.
+- **Smoothing** (step 7): exponential moving average of probabilities (alpha 0.4); the shown emotion switches only after a new emotion has led the smoothed scores for 3 frames in a row (~2.25 s). The affirmation only changes when the shown emotion changes, and a breathing exercise in progress is never interrupted by a new guess.
+- **Browser privacy** (step 7): frames exist only as a local string between capture and the request; they are not put in React state, rendered, stored (local/session storage) or logged. Tests check console, storage and DOM, and were shown to catch each kind of leak.
+- **Wording** (step 7): the UI says "Felicity's guess: <emotion>" rather than stating how the user feels, and shows a demo-mode note on every stub result (in addition to the header note).
 - **Dataset**: target FER-2013 (7 classes, 48x48 grayscale). Never committed.
 
 ## Needs from owner

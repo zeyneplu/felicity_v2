@@ -29,14 +29,6 @@ describe("App", () => {
     expect(screen.getByText(/discarded/i)).toBeInTheDocument();
   });
 
-  it("records consent when the user allows the camera", async () => {
-    fakeHealth(STUB_HEALTH);
-    render(<App />);
-    await userEvent.click(screen.getByRole("button", { name: /allow camera/i }));
-    expect(screen.queryByRole("heading", { name: /before we use your camera/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/camera allowed/i)).toBeInTheDocument();
-  });
-
   it("keeps the camera off when the user declines, and lets them change their mind", async () => {
     fakeHealth(STUB_HEALTH);
     const camera = spyCamera();

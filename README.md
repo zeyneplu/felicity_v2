@@ -36,12 +36,14 @@ This is being built in small steps; see [PLAN.md](PLAN.md). What exists right no
 (`"model": "stub"`) whose answer depends only on how bright the frame is. It does
 not detect emotions.
 
-- A React (Vite) front end with tests: it shows the not-a-medical-tool
-  disclaimer, checks the backend (and warns when it is in stub "demo mode"), and
-  asks for camera consent. It does **not** use the camera yet — after consent it
-  says the camera view is coming next.
+- A React (Vite) front end with tests. It shows the not-a-medical-tool
+  disclaimer and asks for camera consent on every visit. After consent it sends
+  one small frame every 0.75 s to your own backend, smooths the guesses so they
+  don't flicker, and shows "Felicity's guess", an affirmation and an optional
+  guided breathing exercise. While the backend uses the stub it says "demo mode"
+  on screen. Frames are never stored, logged or shown back in the browser.
 
-Not built yet: the live camera loop and feedback UI, a model trained on real faces,
+Not built yet: a model trained on real faces,
 and the Dockerfile. Nothing is deployed and no model has been trained.
 
 ## Run the backend

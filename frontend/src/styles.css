@@ -36,3 +36,16 @@ button.secondary { background: transparent; color: var(--fg); border: 1px solid 
   padding: 0.5rem 0.75rem; border-radius: 8px; }
 .disclaimer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--muted);
   margin-top: 2rem; padding-top: 1rem; }
+.camera__video { width: 100%; border-radius: 10px; background: #000; transform: scaleX(-1); }
+.feedback { margin-top: 1rem; }
+.feedback__guess { color: var(--muted); }
+.feedback__affirmation { font-size: 1.2rem; line-height: 1.5; }
+.breathing { text-align: center; margin: 1rem 0; }
+.breathing__circle { width: 120px; height: 120px; margin: 1rem auto; border-radius: 50%;
+  background: var(--accent); opacity: 0.8; transform: scale(0.6); transition-property: transform;
+  transition-timing-function: ease-in-out; }
+.breathing__circle--inhale, .breathing__circle--hold { transform: scale(1); }
+.breathing__circle--exhale, .breathing__circle--rest { transform: scale(0.6); }
+.breathing__label { font-size: 1.3rem; margin: 0.25rem 0; }
+.breathing__meta { color: var(--muted); font-size: 0.85rem; }
+@media (prefers-reduced-motion: reduce) { .breathing__circle { transition: none; } }

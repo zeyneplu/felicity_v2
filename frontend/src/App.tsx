@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import CameraView from "./CameraView";
 import ConsentScreen from "./ConsentScreen";
 import Disclaimer from "./Disclaimer";
 import HealthStatus from "./HealthStatus";
@@ -24,10 +25,7 @@ export default function App() {
           <ConsentScreen onAllow={() => setConsent("allowed")} onDecline={() => setConsent("declined")} />
         )}
         {consent === "allowed" && (
-          <section className="card">
-            <h2>Camera allowed</h2>
-            <p>The live camera view is not built yet; it comes in the next step.</p>
-          </section>
+          <CameraView onStop={() => setConsent("unasked")} />
         )}
         {consent === "declined" && (
           <section className="card">
