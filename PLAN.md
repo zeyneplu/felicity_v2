@@ -1,0 +1,35 @@
+# Felicity v2 — build plan
+
+A mental-health *support* web app (not a medical tool). Core feature: a real-time
+facial emotion classifier (TensorFlow/Keras CNN) feeding a React UI that responds
+with a gentle affirmation or breathing exercise.
+
+One step per turn. Each step is a runnable, tested increment, committed and pushed
+to the `build` branch.
+
+## Steps
+
+- [x] 1. Backend skeleton: FastAPI app with `GET /health`, pytest, `.gitignore`, `.env.example`, honest README.
+- [ ] 2. Emotion labels + support content (affirmations and breathing exercises per emotion) with `GET /api/support/{emotion}`.
+- [ ] 3. Image preprocessing (decode, grayscale, 48x48) and a classifier interface with a deterministic stub; `POST /api/classify` processes the frame in memory and discards it.
+- [ ] 4. Keras CNN definition, synthetic sample generator and training script (`ml/train.py`); test that trains one tiny epoch on synthetic data.
+- [ ] 5. Keras-backed classifier loaded from `MODEL_PATH`, falling back to the stub when no model file exists; API reports which one is active.
+- [ ] 6. React (Vite) front end scaffold: "not a medical tool" disclaimer, camera consent screen, backend health check; Vitest tests.
+- [ ] 7. Webcam capture loop -> `/api/classify` -> live feedback UI (affirmation card, breathing animation), with smoothing so feedback does not flicker.
+- [ ] 8. Dockerfile (multi-stage: build front end, serve it and the API from one image) and run instructions; build verified if Docker is available in the container.
+- [ ] 9. GitHub Actions CI (backend + front end tests) and a final README pass.
+- [ ] 10. Attempt real dataset download (FER-2013); if blocked, record exact owner instructions for download + training run.
+
+## Decisions
+
+- **Shape**: kept the suggested shape — Python inference API (`backend/`), React + Vite front end (`frontend/`), training code (`ml/`), one Dockerfile.
+- **API framework**: FastAPI + uvicorn (typed, built-in test client, small).
+- **Python**: 3.13 (what the build container has). TensorFlow is kept out of the base API requirements until step 4 so the API and its tests stay light; it goes in a separate `requirements-ml.txt`.
+- **Privacy**: frames are sent only to the user's own backend, handled in memory, never written to disk or logged, and dropped after inference. No third-party calls.
+- **No AI-text API for affirmations (for now)**: affirmations come from a curated local list, so no API key is needed and nothing about the user leaves the machine. Can be revisited.
+- **Dataset**: target FER-2013 (7 classes, 48x48 grayscale). Never committed.
+
+## Needs from owner
+
+- (later) Download FER-2013 (Kaggle account required) and run the training script, ideally on a GPU; until then the app runs on a stub classifier and says so.
+- (later) Deployment target and any hosting account — nothing is deployed.
