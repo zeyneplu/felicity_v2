@@ -5,6 +5,7 @@ import os
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .classifier import Classifier, load_classifier
@@ -102,6 +103,12 @@ def create_app(classifier: Classifier | None = None) -> FastAPI:
             "support": get_support(emotion),
             "disclaimer": DISCLAIMER,
         }
+
+    # Serve the built front end (the Docker image sets STATIC_DIR). Mounted
+    # last so the API routes above always take precedence.
+    static_dir = os.environ.get("STATIC_DIR")
+    if static_dir and os.path.isdir(static_dir):
+        app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
 
     return app
 

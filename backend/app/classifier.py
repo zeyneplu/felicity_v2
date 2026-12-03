@@ -66,6 +66,12 @@ def load_classifier(model_path: str | None) -> tuple[Classifier, str]:
             "MODEL_PATH is set but TensorFlow/Keras is not installed "
             "(pip install -r requirements-model.txt); using the stub classifier."
         )
+    except Exception as exc:  # e.g. TensorFlow needs a writable temp dir at import
+        logger.warning("Could not import Keras: %s", exc)
+        return StubClassifier(), (
+            f"MODEL_PATH is set but TensorFlow/Keras failed to import ({type(exc).__name__}); "
+            "using the stub classifier."
+        )
     try:
         model = keras.models.load_model(model_path, compile=False)
     except Exception as exc:  # any load failure must not take the API down

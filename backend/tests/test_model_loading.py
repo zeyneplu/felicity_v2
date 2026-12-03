@@ -96,3 +96,25 @@ def test_model_path_set_without_keras_installed_uses_stub(tmp_path, monkeypatch)
     clf, reason = load_classifier(str(model))
     assert isinstance(clf, StubClassifier)
     assert "not installed" in reason
+
+
+def test_keras_failing_at_import_time_uses_stub_instead_of_crashing(tmp_path, monkeypatch):
+    # Seen in the Docker image: on a read-only filesystem TensorFlow's import
+    # raises FileNotFoundError (no usable temp dir), not ImportError.
+    import builtins
+    import sys
+
+    model = tmp_path / "m.keras"
+    model.write_bytes(b"placeholder")
+    monkeypatch.delitem(sys.modules, "keras", raising=False)
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name == "keras":
+            raise FileNotFoundError("No usable temporary directory found")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    clf, reason = load_classifier(str(model))
+    assert isinstance(clf, StubClassifier)
+    assert "FileNotFoundError" in reason

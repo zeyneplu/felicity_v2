@@ -74,6 +74,24 @@ npm run dev       # http://localhost:5173 (proxies the API on :8000)
 npm run build     # type-check + production build into dist/
 ```
 
+## Run with Docker
+
+One image serves the API and the built front end on port 8000. This has been
+built and run locally only; **it is not deployed anywhere.**
+
+```bash
+docker build -t felicity .
+docker run --rm --read-only -p 8000:8000 felicity     # open http://localhost:8000 (stub "demo mode")
+
+# To serve a trained model (adds TensorFlow; models are mounted, never baked in):
+docker build -t felicity:model --build-arg WITH_MODEL=1 .
+docker run --rm --read-only --tmpfs /tmp -p 8000:8000 \
+  -v "$PWD/ml/models:/models:ro" -e MODEL_PATH=/models/emotion.keras felicity:model
+```
+
+Browsers only allow camera access on `localhost` or HTTPS, so serving this
+beyond your own machine would need HTTPS in front of it.
+
 Configuration is read from environment variables; see [.env.example](.env.example).
 
 ## Credits

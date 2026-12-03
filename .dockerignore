@@ -1,0 +1,14 @@
+# Keep the build context small and free of local state, data and secrets.
+.git
+.claude
+.env
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+frontend/dist
+ml
+data
+models
+*.keras
+*.h5

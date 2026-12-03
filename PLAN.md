@@ -18,7 +18,7 @@ to the `build` branch.
 - [x] 5. Keras-backed classifier loaded from `MODEL_PATH`, falling back to the stub when no model file exists; API reports which one is active.
 - [x] 6. React (Vite) front end scaffold: "not a medical tool" disclaimer, camera consent screen, backend health check; Vitest tests.
 - [x] 7. Webcam capture loop -> `/api/classify` -> live feedback UI (affirmation card, breathing animation), with smoothing so feedback does not flicker.
-- [ ] 8. Dockerfile (multi-stage: build front end, serve it and the API from one image) and run instructions; build verified if Docker is available in the container.
+- [x] 8. Dockerfile (multi-stage: build front end, serve it and the API from one image) and run instructions; build verified if Docker is available in the container.
 - [ ] 9. GitHub Actions CI (backend + front end tests) and a final README pass.
 - [ ] 10. Attempt real dataset download (FER-2013); if blocked, record exact owner instructions for download + training run.
 
@@ -50,6 +50,9 @@ to the `build` branch.
 - **Smoothing** (step 7): exponential moving average of probabilities (alpha 0.4); the shown emotion switches only after a new emotion has led the smoothed scores for 3 frames in a row (~2.25 s). The affirmation only changes when the shown emotion changes, and a breathing exercise in progress is never interrupted by a new guess.
 - **Browser privacy** (step 7): frames exist only as a local string between capture and the request; they are not put in React state, rendered, stored (local/session storage) or logged. Tests check console, storage and DOM, and were shown to catch each kind of leak.
 - **Wording** (step 7): the UI says "Felicity's guess: <emotion>" rather than stating how the user feels, and shows a demo-mode note on every stub result (in addition to the header note).
+- **Docker image** (step 8): multi-stage — `node:22-slim` builds the front end, `python:3.13-slim` runs uvicorn and serves the built site from `STATIC_DIR` (mounted after the API routes so they always win). Runs as a non-root user with a HEALTHCHECK on `/health`. Default image has no TensorFlow (stub only, 351 MB); `--build-arg WITH_MODEL=1` adds it (2.27 GB). Models are mounted at run time, never baked in; `.dockerignore` excludes `ml/`, data, models, venvs, `.env`, `.git`, `.claude`.
+- **Proxy CA as a BuildKit secret** (step 8): optional `--secret id=extra_ca,...` for builds behind a TLS-intercepting proxy (needed in the build sandbox; also common on corporate networks). Used only during npm/pip installs; verified absent from the image (trust store identical to the base image, no `/run/secrets`, nothing in layer history).
+- **Import failures fall back to the stub** (step 8): found while testing the image read-only — TensorFlow raises `FileNotFoundError` at import when there is no writable temp dir, which crashed the API at startup because step 5 only caught `ImportError`. Now any import-time exception falls back to the stub with the reason in `/health`. Read-only runs of the TensorFlow image need `--tmpfs /tmp`.
 - **Dataset**: target FER-2013 (7 classes, 48x48 grayscale). Never committed.
 
 ## Needs from owner
