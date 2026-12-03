@@ -1,5 +1,7 @@
 # Felicity v2
 
+[![CI](https://github.com/zeyneplu/felicity_v2/actions/workflows/ci.yml/badge.svg?branch=build)](https://github.com/zeyneplu/felicity_v2/actions/workflows/ci.yml?query=branch%3Abuild)
+
 A mental-health **support** web app: your webcam feed is classified for facial
 emotion in real time, and the page answers with a gentle affirmation and an
 optional guided breathing exercise. It is the second version of Felicity, a 2024
