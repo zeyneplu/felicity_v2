@@ -11,3 +11,4 @@ data/
 *.keras
 *.tflite
 *.csv
+models/

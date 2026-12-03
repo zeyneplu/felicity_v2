@@ -24,11 +24,15 @@ This is being built in small steps; see [PLAN.md](PLAN.md). What exists right no
     per-class probabilities, the support content and `"model"`. The frame is
     never written to disk or logged.
 
+- `ml/`: a Keras CNN definition, a FER-2013 CSV loader, a synthetic-data
+  generator and `ml/train.py`, with tests that train tiny models on synthetic
+  data. See [ml/README.md](ml/README.md). The API does not use the CNN yet.
+
 **There is no trained model yet.** `/api/classify` currently uses a stub
 (`"model": "stub"`) whose answer depends only on how bright the frame is. It does
 not detect emotions.
 
-Not built yet: the CNN and its training script, the React front end,
+Not built yet: a model trained on real faces, the API using it, the React front end,
 and the Dockerfile. Nothing is deployed and no model has been trained.
 
 ## Run the backend
@@ -44,7 +48,7 @@ uvicorn app.main:app --reload  # http://localhost:8000/health
 ### Test gate for Claude Code sessions
 
 The repo carries a Claude Code Stop hook (`.claude/settings.json` ->
-`.claude/hooks/run-tests.sh`) that runs the backend tests when a Claude Code turn
+`.claude/hooks/run-tests.sh`) that runs the backend tests (and the `ml/` tests if `ml/.venv` exists) when a Claude Code turn
 ends and blocks the turn from ending if they fail. It only affects Claude Code
 sessions, and it skips itself if the test dependencies are not installed. You can
 run it by hand: `echo '{}' | .claude/hooks/run-tests.sh; echo $?`.

@@ -14,7 +14,7 @@ to the `build` branch.
 - [x] 2a. Test gate (added at the coordinator's request): Claude Code Stop hook in `.claude/settings.json` running `.claude/hooks/run-tests.sh`, which blocks a turn from ending while backend tests fail.
 - [x] 2b. Working-method skills: three skills from obra/superpowers (`test-driven-development`, `verification-before-completion`, `systematic-debugging`) added under `.claude/skills/` by the coordinating session; credited in the README.
 - [x] 3. Image preprocessing (decode, grayscale, 48x48) and a classifier interface with a deterministic stub; `POST /api/classify` processes the frame in memory and discards it.
-- [ ] 4. Keras CNN definition, synthetic sample generator and training script (`ml/train.py`); test that trains one tiny epoch on synthetic data.
+- [x] 4. Keras CNN definition, synthetic sample generator and training script (`ml/train.py`); test that trains one tiny epoch on synthetic data.
 - [ ] 5. Keras-backed classifier loaded from `MODEL_PATH`, falling back to the stub when no model file exists; API reports which one is active.
 - [ ] 6. React (Vite) front end scaffold: "not a medical tool" disclaimer, camera consent screen, backend health check; Vitest tests.
 - [ ] 7. Webcam capture loop -> `/api/classify` -> live feedback UI (affirmation card, breathing animation), with smoothing so feedback does not flicker.
@@ -35,6 +35,11 @@ to the `build` branch.
 - **Frame transport** (step 3): `POST /api/classify` takes JSON `{"image": "<data URL or base64>"}` (what a canvas `toDataURL()` gives), max 2 MiB decoded. Chosen over multipart to avoid an extra dependency. Bad base64/undecodable image -> 400, too large -> 413.
 - **Preprocessing** (step 3): decode with Pillow, grayscale (PIL luma), centre square crop, bilinear resize to 48x48, scale to [0, 1]. No face detection yet: the whole centre crop is classified, so the user must be centred and close to the camera. Face detection/cropping is a candidate for a later step.
 - **Stub classifier** (step 3): placeholder until a trained model exists; its "emotion" is just the frame's mean brightness in 7 buckets. Every response carries `"model": "stub"` so the UI can say so.
+- **ML layout** (step 4): `ml/` has its own venv and `requirements-ml.txt` (`tensorflow-cpu`, ~1.6 GB installed) so the API stays light. Tested with TensorFlow 2.22 / Keras 3.15 on Python 3.13.
+- **CNN** (step 4): 3 conv blocks (32/64/128 filters, 2 conv + BatchNorm each, max-pool, dropout 0.25), dense 256 + dropout 0.5, softmax over 7 classes; under 3M parameters for CPU real-time use. Adam 1e-3, sparse categorical cross-entropy. Saved as `.keras` plus `<name>.metrics.json`.
+- **BatchNorm momentum 0.9, not the Keras default 0.99** (step 4): with 0.99, short runs left the moving statistics unconverged and the saved model predicted one class ("neutral") for every input in inference mode — found by the synthetic-learning test (val accuracy stuck at 0.15 while train accuracy was 1.0). With 0.9 the same test reaches val accuracy 1.0 on seeds 0-2.
+- **Synthetic data** (step 4): 48x48 noise with a bright horizontal band whose position encodes the class. It checks the pipeline can learn; it is not faces and its accuracy says nothing about emotion recognition.
+- **Test gate covers `ml/`** (step 4): the Stop hook now also runs the ML suite (~20 s) when `ml/.venv` exists, and skips it with a note when not.
 - **Dataset**: target FER-2013 (7 classes, 48x48 grayscale). Never committed.
 
 ## Needs from owner

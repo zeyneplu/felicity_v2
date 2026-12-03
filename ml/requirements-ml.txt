@@ -1,0 +1,3 @@
+# Training dependencies (heavy; not needed to run the API with the stub classifier).
+tensorflow-cpu>=2.20,<3   # use "tensorflow" instead on a machine with a GPU
+numpy>=2,<3
