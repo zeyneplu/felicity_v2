@@ -20,7 +20,7 @@ to the `build` branch.
 - [x] 7. Webcam capture loop -> `/api/classify` -> live feedback UI (affirmation card, breathing animation), with smoothing so feedback does not flicker.
 - [x] 8. Dockerfile (multi-stage: build front end, serve it and the API from one image) and run instructions; build verified if Docker is available in the container.
 - [x] 9. GitHub Actions CI (backend + front end tests) and a final README pass.
-- [ ] 10. Attempt real dataset download (FER-2013); if blocked, record exact owner instructions for download + training run.
+- [x] 10. Attempt real dataset download (FER-2013); if blocked, record exact owner instructions for download + training run.
 
 ## Decisions
 
@@ -56,9 +56,11 @@ to the `build` branch.
 - **CI** (step 9): GitHub Actions, `permissions: contents: read`, no secrets. Four jobs: backend (light, Keras tests skipped), model (TensorFlow: backend with no skips + `ml/` tests), frontend (Vitest + type-check + build), docker (build, run read-only, smoke-test `/health` and `/`; nothing pushed). Actions pinned to major versions (checkout v5, setup-python v6, setup-node v5). Linted with actionlint 1.7.12; each job's commands replayed locally from a clean clone.
 - **README** (step 9): rewritten to lead with the two facts a reader most needs — stub classifier until the owner trains a model, and nothing deployed.
 - **Dataset**: target FER-2013 (7 classes, 48x48 grayscale). Never committed.
+- **Dataset download** (step 10): attempted from the build environment; blocked — the network policy refuses `kaggle.com` (proxy CONNECT 403), and the competition data needs a Kaggle account that has accepted the rules. Unofficial mirrors were deliberately not used. Owner steps are in `ml/TRAINING.md` (free Colab GPU).
+- **Training script hardening** (step 10): the CSV loader accepts Kaggle's `icml_face_data.csv` header (`emotion, Usage, pixels`, with spaces) as well as `fer2013.csv`; metrics now name the validation split and score the held-out PrivateTest split (`test_accuracy`, `test_samples`), so any reported accuracy carries its dataset, split and epoch count. The documented commands were dry-run here on a fake Kaggle-format CSV of synthetic patterns (plumbing only; its numbers mean nothing).
 
 ## Needs from owner
 
 - Review the affirmation wording in `backend/app/support.py` (ideally with someone qualified); it is unreviewed draft copy.
-- (later) Download FER-2013 (Kaggle account required) and run the training script, ideally on a GPU; until then the app runs on a stub classifier and says so.
+- **Train the model**: follow `ml/TRAINING.md` — accept the FER-2013 competition rules on Kaggle, create an API token, run the four Colab cells on a free GPU, download `emotion.keras`, serve it with `MODEL_PATH`. Until then the app runs on the stub classifier and says so.
 - (later) Deployment target and any hosting account — nothing is deployed.

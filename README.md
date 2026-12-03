@@ -99,7 +99,8 @@ docker run --rm --read-only --tmpfs /tmp -p 8000:8000 \
 ```
 
 `train.py` writes `emotion.metrics.json` next to the model with the validation
-accuracy it measured. See [ml/README.md](ml/README.md).
+and held-out test accuracy it measured. **Step-by-step owner guide (Kaggle +
+free Colab GPU): [ml/TRAINING.md](ml/TRAINING.md).**
 
 ## How it was built
 

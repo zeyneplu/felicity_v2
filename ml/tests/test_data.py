@@ -54,3 +54,13 @@ def test_load_fer2013_csv_rejects_wrong_pixel_count(tmp_path):
     csv.write_text("emotion,pixels,Usage\n3,1 2 3,Training\n")
     with pytest.raises(ValueError, match="2304"):
         load_fer2013_csv(csv)
+
+
+def test_load_fer2013_csv_accepts_the_kaggle_icml_header_with_spaces(tmp_path):
+    # The competition's icml_face_data.csv uses "emotion, Usage, pixels".
+    csv = tmp_path / "icml_face_data.csv"
+    px = " ".join(["10"] * 48 * 48)
+    csv.write_text(f"emotion, Usage, pixels\n2, Training, {px}\n5, PrivateTest, {px}\n")
+    splits = load_fer2013_csv(csv)
+    assert splits["train"][1].tolist() == [2]
+    assert splits["test"][1].tolist() == [5]

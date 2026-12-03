@@ -37,7 +37,11 @@ def load_fer2013_csv(path: str | Path) -> dict[str, tuple[np.ndarray, np.ndarray
     xs: dict[str, list[np.ndarray]] = {s: [] for s in _USAGE_TO_SPLIT.values()}
     ys: dict[str, list[int]] = {s: [] for s in _USAGE_TO_SPLIT.values()}
     with open(path, newline="") as f:
-        for lineno, row in enumerate(csv.DictReader(f), start=2):
+        reader = csv.DictReader(f)
+        # Kaggle's icml_face_data.csv header is "emotion, Usage, pixels" (with spaces).
+        reader.fieldnames = [name.strip() for name in reader.fieldnames or []]
+        for lineno, raw in enumerate(reader, start=2):
+            row = {k: (v.strip() if isinstance(v, str) else v) for k, v in raw.items()}
             pixels = np.array(row["pixels"].split(), dtype=np.float32)
             if pixels.size != SIZE * SIZE:
                 raise ValueError(f"line {lineno}: expected 2304 pixels, got {pixels.size}")

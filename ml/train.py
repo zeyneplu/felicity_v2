@@ -48,12 +48,16 @@ def main(argv=None) -> int:
     keras.utils.set_random_seed(args.seed)
     if args.data is not None:
         splits = load_fer2013_csv(args.data)
-        train, val = splits["train"], splits["val"]
+        train, val, test = splits["train"], splits["val"], splits["test"]
+        val_split, test_split = "PublicTest", "PrivateTest"
         if len(val[1]) == 0:
             train, val = _split(*train, 0.1, args.seed)
+            val_split = "10% of Training (seeded)"
         source = str(args.data.name)
     else:
         train, val = _split(*synthetic_dataset(args.synthetic, seed=args.seed), 0.2, args.seed)
+        test = (val[0][:0], val[1][:0])
+        val_split, test_split = "20% of synthetic (seeded)", None
         source = "synthetic"
 
     model = build_model()
@@ -72,10 +76,16 @@ def main(argv=None) -> int:
         "epochs": args.epochs,
         "train_samples": int(len(train[1])),
         "val_samples": int(len(val[1])),
+        "val_split": val_split,
         "val_accuracy": float(history.history["val_accuracy"][-1]),
         "val_loss": float(history.history["val_loss"][-1]),
         "labels": list(EMOTIONS),
     }
+    if len(test[1]) > 0:
+        # Held-out split, never used for training or model selection.
+        test_loss, test_acc = model.evaluate(test[0], test[1], batch_size=args.batch_size, verbose=0)
+        metrics.update(test_split=test_split, test_samples=int(len(test[1])),
+                       test_accuracy=float(test_acc), test_loss=float(test_loss))
     args.out.with_suffix(".metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
     print(json.dumps(metrics))
     return 0

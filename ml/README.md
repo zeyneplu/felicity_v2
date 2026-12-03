@@ -19,4 +19,5 @@ python train.py --data data/fer2013.csv --epochs 30 --out models/emotion.keras
 Each run writes the model and `<name>.metrics.json` (validation accuracy/loss,
 sample counts, label order). `models/` and `data/` are git-ignored.
 
-No model has been trained on real data yet.
+No model has been trained on real data yet. To train one on FER-2013 with a free
+GPU, follow [TRAINING.md](TRAINING.md).
