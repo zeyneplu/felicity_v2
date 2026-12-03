@@ -13,7 +13,8 @@ are in crisis, contact local emergency services or a crisis line.
 This is being built in small steps; see [PLAN.md](PLAN.md). What exists right now:
 
 - A FastAPI backend with tests:
-  - `GET /health`
+  - `GET /health` — also reports which classifier is active (`stub` or `keras`)
+    and why
   - `GET /api/emotions` — the seven emotion labels (FER-2013 classes)
   - `GET /api/support/{emotion}` — a short affirmation and a breathing exercise
     (timings in seconds) for that emotion. The content is a hand-written local
@@ -26,13 +27,16 @@ This is being built in small steps; see [PLAN.md](PLAN.md). What exists right no
 
 - `ml/`: a Keras CNN definition, a FER-2013 CSV loader, a synthetic-data
   generator and `ml/train.py`, with tests that train tiny models on synthetic
-  data. See [ml/README.md](ml/README.md). The API does not use the CNN yet.
+  data. See [ml/README.md](ml/README.md).
+- The API can serve a model trained by `ml/train.py`: set `MODEL_PATH` and
+  install `backend/requirements-model.txt` (TensorFlow). If the model is missing
+  or invalid it falls back to the stub and `/health` says why.
 
-**There is no trained model yet.** `/api/classify` currently uses a stub
+**No model has been trained on real faces yet.** Without one, `/api/classify` uses a stub
 (`"model": "stub"`) whose answer depends only on how bright the frame is. It does
 not detect emotions.
 
-Not built yet: a model trained on real faces, the API using it, the React front end,
+Not built yet: a model trained on real faces, the React front end,
 and the Dockerfile. Nothing is deployed and no model has been trained.
 
 ## Run the backend

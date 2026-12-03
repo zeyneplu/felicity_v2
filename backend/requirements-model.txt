@@ -1,0 +1,4 @@
+# Install on top of requirements.txt to serve a trained Keras model (MODEL_PATH).
+# Without it the API runs with the stub classifier.
+-r requirements.txt
+tensorflow-cpu>=2.20,<3

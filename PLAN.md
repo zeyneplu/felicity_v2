@@ -15,7 +15,7 @@ to the `build` branch.
 - [x] 2b. Working-method skills: three skills from obra/superpowers (`test-driven-development`, `verification-before-completion`, `systematic-debugging`) added under `.claude/skills/` by the coordinating session; credited in the README.
 - [x] 3. Image preprocessing (decode, grayscale, 48x48) and a classifier interface with a deterministic stub; `POST /api/classify` processes the frame in memory and discards it.
 - [x] 4. Keras CNN definition, synthetic sample generator and training script (`ml/train.py`); test that trains one tiny epoch on synthetic data.
-- [ ] 5. Keras-backed classifier loaded from `MODEL_PATH`, falling back to the stub when no model file exists; API reports which one is active.
+- [x] 5. Keras-backed classifier loaded from `MODEL_PATH`, falling back to the stub when no model file exists; API reports which one is active.
 - [ ] 6. React (Vite) front end scaffold: "not a medical tool" disclaimer, camera consent screen, backend health check; Vitest tests.
 - [ ] 7. Webcam capture loop -> `/api/classify` -> live feedback UI (affirmation card, breathing animation), with smoothing so feedback does not flicker.
 - [ ] 8. Dockerfile (multi-stage: build front end, serve it and the API from one image) and run instructions; build verified if Docker is available in the container.
@@ -40,6 +40,7 @@ to the `build` branch.
 - **BatchNorm momentum 0.9, not the Keras default 0.99** (step 4): with 0.99, short runs left the moving statistics unconverged and the saved model predicted one class ("neutral") for every input in inference mode — found by the synthetic-learning test (val accuracy stuck at 0.15 while train accuracy was 1.0). With 0.9 the same test reaches val accuracy 1.0 on seeds 0-2.
 - **Synthetic data** (step 4): 48x48 noise with a bright horizontal band whose position encodes the class. It checks the pipeline can learn; it is not faces and its accuracy says nothing about emotion recognition.
 - **Test gate covers `ml/`** (step 4): the Stop hook now also runs the ML suite (~20 s) when `ml/.venv` exists, and skips it with a note when not.
+- **Model loading** (step 5): `MODEL_PATH` is read once at startup. Any problem (unset, file missing, TensorFlow not installed, unreadable file, wrong input/output shape) falls back to the stub instead of crashing, and `/health` returns `classifier: {name, reason}` so it is never hidden which classifier answered. TensorFlow is an optional backend install (`requirements-model.txt`); the 5 tests that need it are skipped without it (verified: 37 passed, 4 skipped in a TF-free venv — the 5th, the no-Keras fallback, runs everywhere).
 - **Dataset**: target FER-2013 (7 classes, 48x48 grayscale). Never committed.
 
 ## Needs from owner

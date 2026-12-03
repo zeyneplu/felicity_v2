@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from .classifier import Classifier, StubClassifier
+from .classifier import Classifier, load_classifier
 from .emotions import EMOTIONS
 from .preprocess import InvalidImage, preprocess
 from .support import get_support
@@ -46,7 +46,10 @@ def allowed_origins() -> list[str]:
 
 
 def create_app(classifier: Classifier | None = None) -> FastAPI:
-    classifier = classifier or StubClassifier()
+    if classifier is None:
+        classifier, classifier_reason = load_classifier(os.environ.get("MODEL_PATH"))
+    else:
+        classifier_reason = "Classifier supplied by the caller."
     app = FastAPI(title="Felicity v2 API", version="0.1.0")
     app.add_middleware(
         CORSMiddleware,
@@ -57,7 +60,12 @@ def create_app(classifier: Classifier | None = None) -> FastAPI:
 
     @app.get("/health")
     def health() -> dict:
-        return {"status": "ok", "version": app.version, "disclaimer": DISCLAIMER}
+        return {
+            "status": "ok",
+            "version": app.version,
+            "classifier": {"name": classifier.name, "reason": classifier_reason},
+            "disclaimer": DISCLAIMER,
+        }
 
     @app.get("/api/emotions")
     def emotions() -> dict:
