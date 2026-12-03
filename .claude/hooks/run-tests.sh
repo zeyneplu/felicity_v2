@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Claude Code Stop hook: a turn may not end while the test suite is failing.
 #   exit 0 -> tests pass (or cannot be run here); the turn may end
-#   exit 2 -> backend or ml tests fail; the failing output goes to stderr and is shown to Claude
+#   exit 2 -> backend, ml or frontend tests fail; the failing output goes to stderr and is shown to Claude
 # Reads the hook's JSON from stdin and exits 0 at once when stop_hook_active is
 # true, so a failing suite blocks a stop once instead of looping forever.
 set -u
@@ -47,6 +47,18 @@ if [ -x "$mpy" ]; then
   run_suite ml "$root/ml" "$mpy" "pytest, keras" 70
 else
   echo "run-tests.sh: ml/.venv not found; skipping ml tests (see ml/README.md)." >&2
+fi
+
+# Front end (Vitest), when its dependencies are installed.
+if [ -d "$root/frontend/node_modules" ]; then
+  fout="$(cd "$root/frontend" && timeout 40 npx --no-install vitest run 2>&1)"
+  fcode=$?
+  if [ "$fcode" -ne 0 ]; then
+    failures+="Test gate: frontend tests failed (vitest exit $fcode). Fix them before ending the turn."$'\n'
+    failures+="$(printf '%s\n' "$fout" | tail -n 40)"$'\n'
+  fi
+else
+  echo "run-tests.sh: frontend/node_modules not found; skipping frontend tests (cd frontend && npm ci)." >&2
 fi
 
 if [ -z "$failures" ]; then

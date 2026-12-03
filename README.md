@@ -36,7 +36,12 @@ This is being built in small steps; see [PLAN.md](PLAN.md). What exists right no
 (`"model": "stub"`) whose answer depends only on how bright the frame is. It does
 not detect emotions.
 
-Not built yet: a model trained on real faces, the React front end,
+- A React (Vite) front end with tests: it shows the not-a-medical-tool
+  disclaimer, checks the backend (and warns when it is in stub "demo mode"), and
+  asks for camera consent. It does **not** use the camera yet — after consent it
+  says the camera view is coming next.
+
+Not built yet: the live camera loop and feedback UI, a model trained on real faces,
 and the Dockerfile. Nothing is deployed and no model has been trained.
 
 ## Run the backend
@@ -52,10 +57,20 @@ uvicorn app.main:app --reload  # http://localhost:8000/health
 ### Test gate for Claude Code sessions
 
 The repo carries a Claude Code Stop hook (`.claude/settings.json` ->
-`.claude/hooks/run-tests.sh`) that runs the backend tests (and the `ml/` tests if `ml/.venv` exists) when a Claude Code turn
+`.claude/hooks/run-tests.sh`) that runs the backend tests (plus the `ml/` and `frontend/` tests when their dependencies are installed) when a Claude Code turn
 ends and blocks the turn from ending if they fail. It only affects Claude Code
 sessions, and it skips itself if the test dependencies are not installed. You can
 run it by hand: `echo '{}' | .claude/hooks/run-tests.sh; echo $?`.
+
+## Run the front end
+
+```bash
+cd frontend
+npm ci
+npm test          # Vitest
+npm run dev       # http://localhost:5173 (proxies the API on :8000)
+npm run build     # type-check + production build into dist/
+```
 
 Configuration is read from environment variables; see [.env.example](.env.example).
 

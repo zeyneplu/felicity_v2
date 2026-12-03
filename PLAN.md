@@ -16,7 +16,7 @@ to the `build` branch.
 - [x] 3. Image preprocessing (decode, grayscale, 48x48) and a classifier interface with a deterministic stub; `POST /api/classify` processes the frame in memory and discards it.
 - [x] 4. Keras CNN definition, synthetic sample generator and training script (`ml/train.py`); test that trains one tiny epoch on synthetic data.
 - [x] 5. Keras-backed classifier loaded from `MODEL_PATH`, falling back to the stub when no model file exists; API reports which one is active.
-- [ ] 6. React (Vite) front end scaffold: "not a medical tool" disclaimer, camera consent screen, backend health check; Vitest tests.
+- [x] 6. React (Vite) front end scaffold: "not a medical tool" disclaimer, camera consent screen, backend health check; Vitest tests.
 - [ ] 7. Webcam capture loop -> `/api/classify` -> live feedback UI (affirmation card, breathing animation), with smoothing so feedback does not flicker.
 - [ ] 8. Dockerfile (multi-stage: build front end, serve it and the API from one image) and run instructions; build verified if Docker is available in the container.
 - [ ] 9. GitHub Actions CI (backend + front end tests) and a final README pass.
@@ -41,6 +41,11 @@ to the `build` branch.
 - **Synthetic data** (step 4): 48x48 noise with a bright horizontal band whose position encodes the class. It checks the pipeline can learn; it is not faces and its accuracy says nothing about emotion recognition.
 - **Test gate covers `ml/`** (step 4): the Stop hook now also runs the ML suite (~20 s) when `ml/.venv` exists, and skips it with a note when not.
 - **Model loading** (step 5): `MODEL_PATH` is read once at startup. Any problem (unset, file missing, TensorFlow not installed, unreadable file, wrong input/output shape) falls back to the stub instead of crashing, and `/health` returns `classifier: {name, reason}` so it is never hidden which classifier answered. TensorFlow is an optional backend install (`requirements-model.txt`); the 5 tests that need it are skipped without it (verified: 37 passed, 4 skipped in a TF-free venv — the 5th, the no-Keras fallback, runs everywhere).
+- **Front end stack** (step 6): React 19 + Vite 8 + TypeScript 5.9 (not 7.0, which is a new major), Vitest 5 + Testing Library + jsdom. `npm run build` type-checks first.
+- **API access from the browser** (step 6): same-origin paths (`/health`, `/api/...`); the Vite dev server proxies them to the backend, so no CORS setup is needed in development. `VITE_API_URL` overrides the base.
+- **Consent** (step 6): the camera is never requested before the user presses "Allow camera" (tested, and the tests were shown to catch a premature request). Consent is not persisted; every visit asks again. The screen says frames go only to the user's own server, are processed in memory and discarded.
+- **Demo-mode notice** (step 6): when `/health` reports the stub classifier, the UI shows a persistent "Demo mode … not a trained model" note — the step 5 recommendation, partly delivered here.
+- **Test gate covers `frontend/`** (step 6) when `frontend/node_modules` exists.
 - **Dataset**: target FER-2013 (7 classes, 48x48 grayscale). Never committed.
 
 ## Needs from owner
