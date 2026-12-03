@@ -10,7 +10,7 @@ to the `build` branch.
 ## Steps
 
 - [x] 1. Backend skeleton: FastAPI app with `GET /health`, pytest, `.gitignore`, `.env.example`, honest README.
-- [ ] 2. Emotion labels + support content (affirmations and breathing exercises per emotion) with `GET /api/support/{emotion}`.
+- [x] 2. Emotion labels + support content (affirmations and breathing exercises per emotion) with `GET /api/support/{emotion}`.
 - [ ] 3. Image preprocessing (decode, grayscale, 48x48) and a classifier interface with a deterministic stub; `POST /api/classify` processes the frame in memory and discards it.
 - [ ] 4. Keras CNN definition, synthetic sample generator and training script (`ml/train.py`); test that trains one tiny epoch on synthetic data.
 - [ ] 5. Keras-backed classifier loaded from `MODEL_PATH`, falling back to the stub when no model file exists; API reports which one is active.
@@ -27,9 +27,11 @@ to the `build` branch.
 - **Python**: 3.13 (what the build container has). TensorFlow is kept out of the base API requirements until step 4 so the API and its tests stay light; it goes in a separate `requirements-ml.txt`.
 - **Privacy**: frames are sent only to the user's own backend, handled in memory, never written to disk or logged, and dropped after inference. No third-party calls.
 - **No AI-text API for affirmations (for now)**: affirmations come from a curated local list, so no API key is needed and nothing about the user leaves the machine. Can be revisited.
+- **Support content** (step 2): three hand-written affirmations and one breathing pattern per emotion, in `backend/app/support.py`. The wording is a first draft written by the build agent, not reviewed by a clinician — owner should review it. The API picks an affirmation at random per request.
 - **Dataset**: target FER-2013 (7 classes, 48x48 grayscale). Never committed.
 
 ## Needs from owner
 
+- Review the affirmation wording in `backend/app/support.py` (ideally with someone qualified); it is unreviewed draft copy.
 - (later) Download FER-2013 (Kaggle account required) and run the training script, ideally on a GPU; until then the app runs on a stub classifier and says so.
 - (later) Deployment target and any hosting account — nothing is deployed.

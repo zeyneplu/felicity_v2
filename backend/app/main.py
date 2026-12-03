@@ -1,8 +1,11 @@
 """Felicity v2 inference API."""
 import os
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+
+from .emotions import EMOTIONS
+from .support import get_support
 
 DISCLAIMER = (
     "Felicity is a wellness support tool, not a medical device. It does not "
@@ -28,6 +31,20 @@ def create_app() -> FastAPI:
     @app.get("/health")
     def health() -> dict:
         return {"status": "ok", "version": app.version, "disclaimer": DISCLAIMER}
+
+    @app.get("/api/emotions")
+    def emotions() -> dict:
+        return {"emotions": list(EMOTIONS)}
+
+    @app.get("/api/support/{emotion}")
+    def support(emotion: str) -> dict:
+        emotion = emotion.lower()
+        if emotion not in EMOTIONS:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Unknown emotion '{emotion}'. Valid: {', '.join(EMOTIONS)}",
+            )
+        return {**get_support(emotion), "disclaimer": DISCLAIMER}
 
     return app
 

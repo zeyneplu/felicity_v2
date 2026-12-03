@@ -12,7 +12,12 @@ are in crisis, contact local emergency services or a crisis line.
 
 This is being built in small steps; see [PLAN.md](PLAN.md). What exists right now:
 
-- A FastAPI backend skeleton with a single `GET /health` endpoint, and tests for it.
+- A FastAPI backend with tests:
+  - `GET /health`
+  - `GET /api/emotions` — the seven emotion labels (FER-2013 classes)
+  - `GET /api/support/{emotion}` — a short affirmation and a breathing exercise
+    (timings in seconds) for that emotion. The content is a hand-written local
+    list, not AI-generated, and has not been reviewed by a clinician.
 
 Not built yet: the emotion classifier, the training script, the React front end,
 and the Dockerfile. Nothing is deployed and no model has been trained.
