@@ -19,7 +19,7 @@ to the `build` branch.
 - [x] 6. React (Vite) front end scaffold: "not a medical tool" disclaimer, camera consent screen, backend health check; Vitest tests.
 - [x] 7. Webcam capture loop -> `/api/classify` -> live feedback UI (affirmation card, breathing animation), with smoothing so feedback does not flicker.
 - [x] 8. Dockerfile (multi-stage: build front end, serve it and the API from one image) and run instructions; build verified if Docker is available in the container.
-- [ ] 9. GitHub Actions CI (backend + front end tests) and a final README pass.
+- [x] 9. GitHub Actions CI (backend + front end tests) and a final README pass.
 - [ ] 10. Attempt real dataset download (FER-2013); if blocked, record exact owner instructions for download + training run.
 
 ## Decisions
@@ -53,6 +53,8 @@ to the `build` branch.
 - **Docker image** (step 8): multi-stage — `node:22-slim` builds the front end, `python:3.13-slim` runs uvicorn and serves the built site from `STATIC_DIR` (mounted after the API routes so they always win). Runs as a non-root user with a HEALTHCHECK on `/health`. Default image has no TensorFlow (stub only, 351 MB); `--build-arg WITH_MODEL=1` adds it (2.27 GB). Models are mounted at run time, never baked in; `.dockerignore` excludes `ml/`, data, models, venvs, `.env`, `.git`, `.claude`.
 - **Proxy CA as a BuildKit secret** (step 8): optional `--secret id=extra_ca,...` for builds behind a TLS-intercepting proxy (needed in the build sandbox; also common on corporate networks). Used only during npm/pip installs; verified absent from the image (trust store identical to the base image, no `/run/secrets`, nothing in layer history).
 - **Import failures fall back to the stub** (step 8): found while testing the image read-only — TensorFlow raises `FileNotFoundError` at import when there is no writable temp dir, which crashed the API at startup because step 5 only caught `ImportError`. Now any import-time exception falls back to the stub with the reason in `/health`. Read-only runs of the TensorFlow image need `--tmpfs /tmp`.
+- **CI** (step 9): GitHub Actions, `permissions: contents: read`, no secrets. Four jobs: backend (light, Keras tests skipped), model (TensorFlow: backend with no skips + `ml/` tests), frontend (Vitest + type-check + build), docker (build, run read-only, smoke-test `/health` and `/`; nothing pushed). Actions pinned to major versions (checkout v5, setup-python v6, setup-node v5). Linted with actionlint 1.7.12; each job's commands replayed locally from a clean clone.
+- **README** (step 9): rewritten to lead with the two facts a reader most needs — stub classifier until the owner trains a model, and nothing deployed.
 - **Dataset**: target FER-2013 (7 classes, 48x48 grayscale). Never committed.
 
 ## Needs from owner
