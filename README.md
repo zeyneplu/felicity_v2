@@ -32,4 +32,12 @@ pytest                         # run tests
 uvicorn app.main:app --reload  # http://localhost:8000/health
 ```
 
+### Test gate for Claude Code sessions
+
+The repo carries a Claude Code Stop hook (`.claude/settings.json` ->
+`.claude/hooks/run-tests.sh`) that runs the backend tests when a Claude Code turn
+ends and blocks the turn from ending if they fail. It only affects Claude Code
+sessions, and it skips itself if the test dependencies are not installed. You can
+run it by hand: `echo '{}' | .claude/hooks/run-tests.sh; echo $?`.
+
 Configuration is read from environment variables; see [.env.example](.env.example).
