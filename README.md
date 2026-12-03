@@ -43,8 +43,11 @@ not detect emotions.
   guided breathing exercise. While the backend uses the stub it says "demo mode"
   on screen. Frames are never stored, logged or shown back in the browser.
 
-Not built yet: a model trained on real faces,
-and the Dockerfile. Nothing is deployed and no model has been trained.
+- A Dockerfile that builds one image serving the API and the front end
+  (built and run locally; see below).
+
+Not built yet: a model trained on real faces, and CI. Nothing is deployed and no
+model has been trained on real data.
 
 ## Run the backend
 
