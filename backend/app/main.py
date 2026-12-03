@@ -1,10 +1,15 @@
 """Felicity v2 inference API."""
+import base64
+import binascii
 import os
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
+from .classifier import Classifier, StubClassifier
 from .emotions import EMOTIONS
+from .preprocess import InvalidImage, preprocess
 from .support import get_support
 
 DISCLAIMER = (
@@ -14,12 +19,34 @@ DISCLAIMER = (
 )
 
 
+MAX_IMAGE_BYTES = 2 * 1024 * 1024  # decoded size limit for one frame
+
+
+class ClassifyRequest(BaseModel):
+    # A data URL ("data:image/jpeg;base64,...") or bare base64 of a PNG/JPEG frame.
+    image: str
+
+
+def decode_image_field(value: str) -> bytes:
+    """Base64 (optionally a data URL) -> bytes. Raises HTTPException on bad input."""
+    if value.startswith("data:"):
+        value = value.split(",", 1)[-1]
+    # 4 base64 chars encode 3 bytes; check before decoding to avoid big allocations.
+    if len(value) * 3 // 4 > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Image too large (max 2 MiB)")
+    try:
+        return base64.b64decode(value, validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(status_code=400, detail="Image is not valid base64")
+
+
 def allowed_origins() -> list[str]:
     raw = os.environ.get("ALLOWED_ORIGINS", "http://localhost:5173")
     return [o.strip() for o in raw.split(",") if o.strip()]
 
 
-def create_app() -> FastAPI:
+def create_app(classifier: Classifier | None = None) -> FastAPI:
+    classifier = classifier or StubClassifier()
     app = FastAPI(title="Felicity v2 API", version="0.1.0")
     app.add_middleware(
         CORSMiddleware,
@@ -45,6 +72,28 @@ def create_app() -> FastAPI:
                 detail=f"Unknown emotion '{emotion}'. Valid: {', '.join(EMOTIONS)}",
             )
         return {**get_support(emotion), "disclaimer": DISCLAIMER}
+
+    @app.post("/api/classify")
+    def classify(req: ClassifyRequest) -> dict:
+        # The frame lives only in local variables for the duration of this call:
+        # it is never written to disk, logged, or kept after the response.
+        raw = decode_image_field(req.image)
+        try:
+            x = preprocess(raw)
+        except InvalidImage as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
+        del raw
+        probs = classifier.predict(x)
+        del x
+        emotion = max(probs, key=probs.get)
+        return {
+            "emotion": emotion,
+            "confidence": probs[emotion],
+            "probabilities": probs,
+            "model": classifier.name,
+            "support": get_support(emotion),
+            "disclaimer": DISCLAIMER,
+        }
 
     return app
 

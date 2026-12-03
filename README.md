@@ -18,8 +18,17 @@ This is being built in small steps; see [PLAN.md](PLAN.md). What exists right no
   - `GET /api/support/{emotion}` — a short affirmation and a breathing exercise
     (timings in seconds) for that emotion. The content is a hand-written local
     list, not AI-generated, and has not been reviewed by a clinician.
+  - `POST /api/classify` — takes one webcam frame as JSON
+    `{"image": "data:image/jpeg;base64,..."}` (max 2 MiB), converts it to a
+    48x48 grayscale array in memory, classifies it, and returns the emotion,
+    per-class probabilities, the support content and `"model"`. The frame is
+    never written to disk or logged.
 
-Not built yet: the emotion classifier, the training script, the React front end,
+**There is no trained model yet.** `/api/classify` currently uses a stub
+(`"model": "stub"`) whose answer depends only on how bright the frame is. It does
+not detect emotions.
+
+Not built yet: the CNN and its training script, the React front end,
 and the Dockerfile. Nothing is deployed and no model has been trained.
 
 ## Run the backend
