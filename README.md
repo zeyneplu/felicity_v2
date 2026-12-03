@@ -41,3 +41,11 @@ sessions, and it skips itself if the test dependencies are not installed. You ca
 run it by hand: `echo '{}' | .claude/hooks/run-tests.sh; echo $?`.
 
 Configuration is read from environment variables; see [.env.example](.env.example).
+
+## Credits
+
+The working-method skills in `.claude/skills/` (`test-driven-development`,
+`verification-before-completion`, `systematic-debugging`) come from
+[obra/superpowers](https://github.com/obra/superpowers), MIT licensed; see
+`.claude/skills/SUPERPOWERS-LICENSE`. They guide how Claude Code sessions work on
+this repo and are not part of the app.

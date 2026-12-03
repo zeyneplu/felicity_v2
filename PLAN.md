@@ -12,6 +12,7 @@ to the `build` branch.
 - [x] 1. Backend skeleton: FastAPI app with `GET /health`, pytest, `.gitignore`, `.env.example`, honest README.
 - [x] 2. Emotion labels + support content (affirmations and breathing exercises per emotion) with `GET /api/support/{emotion}`.
 - [x] 2a. Test gate (added at the coordinator's request): Claude Code Stop hook in `.claude/settings.json` running `.claude/hooks/run-tests.sh`, which blocks a turn from ending while backend tests fail.
+- [x] 2b. Working-method skills: three skills from obra/superpowers (`test-driven-development`, `verification-before-completion`, `systematic-debugging`) added under `.claude/skills/` by the coordinating session; credited in the README.
 - [ ] 3. Image preprocessing (decode, grayscale, 48x48) and a classifier interface with a deterministic stub; `POST /api/classify` processes the frame in memory and discards it.
 - [ ] 4. Keras CNN definition, synthetic sample generator and training script (`ml/train.py`); test that trains one tiny epoch on synthetic data.
 - [ ] 5. Keras-backed classifier loaded from `MODEL_PATH`, falling back to the stub when no model file exists; API reports which one is active.
@@ -30,6 +31,7 @@ to the `build` branch.
 - **No AI-text API for affirmations (for now)**: affirmations come from a curated local list, so no API key is needed and nothing about the user leaves the machine. Can be revisited.
 - **Support content** (step 2): three hand-written affirmations and one breathing pattern per emotion, in `backend/app/support.py`. The wording is a first draft written by the build agent, not reviewed by a clinician — owner should review it. The API picks an affirmation at random per request.
 - **Test gate** (step 2a): the hook exits 2 on failing tests, exits 0 at once when `stop_hook_active` is true (no loop), caps pytest at 100s, and *skips* (exit 0, with a note) when the backend test dependencies are not installed, so a fresh clone is not blocked. It only covers the backend suite so far; the front end suite must be added to it in step 6.
+- **Superpowers skills** (step 2b): pushed to `build` by the coordinating session (commit 6ba2a25), not by this build session, whose request to attach obra/superpowers was denied. The build session read the files before adopting them and found only working-method text, but could not compare them with upstream. They are working method only: the owner's rules (one step per turn, `build` only, no pull request, no stopping to ask) win over anything in them.
 - **Dataset**: target FER-2013 (7 classes, 48x48 grayscale). Never committed.
 
 ## Needs from owner
