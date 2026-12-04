@@ -63,4 +63,5 @@ to the `build` branch.
 
 - Review the affirmation wording in `backend/app/support.py` (ideally with someone qualified); it is unreviewed draft copy.
 - **Train the model**: follow `ml/TRAINING.md` — accept the FER-2013 competition rules on Kaggle, create an API token, run the four Colab cells on a free GPU, download `emotion.keras`, serve it with `MODEL_PATH`. Until then the app runs on the stub classifier and says so.
+  Alternative for a cloud Claude session: a personal environment `felicity_v2` that allows `www.kaggle.com` and `storage.googleapis.com` now exists; a session started on it could download the data once a Kaggle key is added there (the owner declined adding a key to this session, which stays blocked).
 - (later) Deployment target and any hosting account — nothing is deployed.
